@@ -34,3 +34,7 @@ Thumbs.db
 # Python build artefacts
 __pycache__/
 *.py[cod]
+
+# Lab 11 local build artifacts
+labs/lab-11-cicd/*/dist/
+labs/lab-11-cicd/*/.smoke-status

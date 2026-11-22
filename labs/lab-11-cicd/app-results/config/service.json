@@ -1,0 +1,9 @@
+{
+    "service": "results",
+    "project": "USMS",
+    "container": "results-api",
+    "port": 80,
+    "healthPath": "/healthz.html",
+    "cluster": "usms-ecs-cluster",
+    "ecsService": "usms-results-svc"
+}
