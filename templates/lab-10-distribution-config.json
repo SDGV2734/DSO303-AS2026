@@ -1,0 +1,84 @@
+{
+  "CallerReference": "usms-transcript-cdn-lab10",
+  "Comment": "usms-transcript-cdn - USMS transcript delivery with edge functions",
+  "DefaultCacheBehavior": {
+    "AllowedMethods": {
+      "CachedMethods": {
+        "Items": [
+          "GET",
+          "HEAD"
+        ],
+        "Quantity": 2
+      },
+      "Items": [
+        "GET",
+        "HEAD"
+      ],
+      "Quantity": 2
+    },
+    "Compress": true,
+    "DefaultTTL": 300,
+    "FieldLevelEncryptionId": "",
+    "ForwardedValues": {
+      "Cookies": {
+        "Forward": "none"
+      },
+      "Headers": {
+        "Items": [
+          "x-usms-student"
+        ],
+        "Quantity": 1
+      },
+      "QueryString": false,
+      "QueryStringCacheKeys": {
+        "Quantity": 0
+      }
+    },
+    "LambdaFunctionAssociations": {
+      "Items": [
+        {
+          "EventType": "viewer-request",
+          "IncludeBody": false,
+          "LambdaFunctionARN": "arn:aws:lambda:us-east-1:000000000000:function:usms-edge-viewer-request:2"
+        },
+        {
+          "EventType": "origin-response",
+          "LambdaFunctionARN": "arn:aws:lambda:us-east-1:000000000000:function:usms-edge-origin-response:3"
+        },
+        {
+          "EventType": "viewer-response",
+          "LambdaFunctionARN": "arn:aws:lambda:us-east-1:000000000000:function:usms-edge-viewer-response:1"
+        }
+      ],
+      "Quantity": 3
+    },
+    "MaxTTL": 3600,
+    "MinTTL": 0,
+    "SmoothStreaming": false,
+    "TargetOriginId": "usms-student-data-origin",
+    "TrustedSigners": {
+      "Enabled": false,
+      "Quantity": 0
+    },
+    "ViewerProtocolPolicy": "redirect-to-https"
+  },
+  "DefaultRootObject": "",
+  "Enabled": true,
+  "Origins": {
+    "Items": [
+      {
+        "CustomHeaders": {
+          "Quantity": 0
+        },
+        "DomainName": "usms-student-data.s3.us-east-1.amazonaws.com",
+        "Id": "usms-student-data-origin",
+        "OriginPath": "",
+        "S3OriginConfig": {
+          "OriginAccessIdentity": ""
+        }
+      }
+    ],
+    "Quantity": 1
+  },
+  "PriceClass": "PriceClass_All"
+}

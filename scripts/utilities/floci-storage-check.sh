@@ -1,89 +1,35 @@
 #!/usr/bin/env bash
-# Diagnose "my data disappeared" / "new Docker volumes keep appearing".
-# Read-only. Destroys nothing. Paste its output into your lab report.
-set -Eeuo pipefail
-
+# Read-only persistence and shell integration checks; failures return nonzero.
+set -uo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$REPO_ROOT/configs/course.env"
-
-ok()   { printf '\033[1;32m  [ok]\033[0m   %s\n' "$*"; }
-bad()  { printf '\033[1;31m  [FAIL]\033[0m %s\n' "$*"; }
-note() { printf '         %s\n' "$*"; }
-hdr()  { printf '\n\033[1;34m=== %s\033[0m\n' "$*"; }
-
-envof() {
-  docker container inspect "$FLOCI_CONTAINER_NAME" \
-    --format '{{ range .Config.Env }}{{ println . }}{{ end }}' | sed -n "s/^$1=//p"
+PASS=0 FAIL=0
+check() {
+  local label="$1"; shift
+  if "$@" >/dev/null 2>&1; then printf 'PASS %s\n' "$label"; PASS=$((PASS+1))
+  else printf 'FAIL %s\n' "$label"; FAIL=$((FAIL+1)); fi
 }
-
-hdr "1. Container, and who created it"
-if ! docker container inspect "$FLOCI_CONTAINER_NAME" >/dev/null 2>&1; then
-  bad "No container named '$FLOCI_CONTAINER_NAME'. Run ./scripts/setup/floci-up.sh"
-  exit 1
-fi
-note "status: $(docker container inspect "$FLOCI_CONTAINER_NAME" --format '{{.State.Status}}')"
-proj="$(docker container inspect "$FLOCI_CONTAINER_NAME" \
-        --format '{{ index .Config.Labels "com.docker.compose.project" }}')"
-if [ "$proj" = "$FLOCI_COMPOSE_PROJECT" ]; then
-  ok "Created by Compose project '$FLOCI_COMPOSE_PROJECT'."
-else
-  bad "NOT created by Compose (project label = '$proj')."
-  note "This is a 'floci start' container. Fix: floci stop --remove && ./scripts/setup/floci-up.sh"
-fi
-
-hdr "2. Storage mode — the usual culprit"
-mode="$(envof FLOCI_STORAGE_MODE)"; mode="${mode:-<unset>}"
-if [ "$mode" = "memory" ] || [ "$mode" = "<unset>" ]; then
-  bad "FLOCI_STORAGE_MODE=$mode"
-  note "Floci defaults to 'memory'. Nothing survives a restart, and Floci deletes"
-  note "its own volumes on teardown — hence 'a new volume every time'."
-  note "Fix: FLOCI_STORAGE_MODE=hybrid in configs/course.env, then floci-up.sh"
-else
-  ok "FLOCI_STORAGE_MODE=$mode (durable)"
-fi
-
-hdr "3. Is /app/data a real host directory?"
-m="$(docker container inspect "$FLOCI_CONTAINER_NAME" \
-     --format '{{ range .Mounts }}{{ if eq .Destination "/app/data" }}{{ .Type }} {{ .Source }}{{ end }}{{ end }}')"
-if [ -z "$m" ]; then
-  bad "/app/data is not mounted — state dies with the container."
-else
-  set -- $m
-  if [ "$1" = "bind" ]; then
-    ok "bind mount -> $2"
-    [ "$2" = "$FLOCI_HOST_DATA_DIR" ] || bad "...but that is NOT $FLOCI_HOST_DATA_DIR"
-  else
-    bad "/app/data is a Docker '$1', not your host directory."
-    note "A literal '~' in the path is the usual cause; nothing expands it."
-  fi
-fi
-
-hdr "4. Sidecar storage (RDS / OpenSearch / MSK / ECR)"
-hp="$(envof FLOCI_STORAGE_HOST_PERSISTENT_PATH)"
-if [ -z "$hp" ]; then
-  bad "FLOCI_STORAGE_HOST_PERSISTENT_PATH is unset — sidecars use anonymous volumes."
-elif [ "${hp#/}" = "$hp" ]; then
-  bad "FLOCI_STORAGE_HOST_PERSISTENT_PATH='$hp' is not absolute. Floci rejects it."
-else
-  ok "FLOCI_STORAGE_HOST_PERSISTENT_PATH=$hp"
-fi
-
-hdr "5. Floci-managed volumes on this machine"
-vols="$(docker volume ls -q --filter label=floci=true || true)"
-if [ -z "$vols" ]; then
-  note "(none — expected while everything is bind-mounted)"
-else
-  printf '%s\n' "$vols" | sed 's/^/         /'
-  note "Count: $(printf '%s\n' "$vols" | wc -l | tr -d ' ')"
-  note "Growing on every restart? Storage mode is still wrong."
-fi
-
-hdr "6. Host state directory"
-if [ -d "$FLOCI_HOST_DATA_DIR" ]; then
-  ok "$FLOCI_HOST_DATA_DIR exists (size: $(du -sh "$FLOCI_HOST_DATA_DIR" 2>/dev/null | cut -f1))"
-  ls -1 "$FLOCI_HOST_DATA_DIR" 2>/dev/null | head -20 | sed 's/^/           /'
-  [ -n "$(ls -A "$FLOCI_HOST_DATA_DIR" 2>/dev/null)" ] || bad "Directory is EMPTY — see checks 2 and 3."
-else
-  bad "$FLOCI_HOST_DATA_DIR does not exist."
-fi
-printf '\n'
+check 'Docker CLI available' command -v docker
+check 'Docker daemon answers' docker info
+check 'Floci container exists' docker inspect "$FLOCI_CONTAINER_NAME"
+state=$(docker inspect "$FLOCI_CONTAINER_NAME" 2>/dev/null || echo '[]')
+field() { printf '%s' "$state" | python3 -c 'import json,sys; c=json.load(sys.stdin); c=c[0] if c else {}; exec(sys.argv[1])' "$1"; }
+check 'Floci container running' test "$(field 'print(c.get("State",{}).get("Running",False))')" = True
+check 'Owned by course Compose project' test "$(field 'print(c.get("Config",{}).get("Labels",{}).get("com.docker.compose.project",""))')" = "$FLOCI_COMPOSE_PROJECT"
+mode=$(field 'e=dict(x.split("=",1) for x in c.get("Config",{}).get("Env",[]) if "=" in x); print(e.get("FLOCI_STORAGE_MODE",""))')
+check 'Durable storage mode' bash -c '[[ "$1" =~ ^(hybrid|persistent|wal)$ ]]' _ "$mode"
+check 'Host data path absolute' test "${FLOCI_HOST_DATA_DIR:0:1}" = /
+check 'Host data directory exists' test -d "$FLOCI_HOST_DATA_DIR"
+check 'Host data directory populated' test -n "$(ls -A "$FLOCI_HOST_DATA_DIR" 2>/dev/null)"
+mount=$(field 'print(next((m.get("Type","")+":"+m.get("Source","") for m in c.get("Mounts",[]) if m.get("Destination")=="/app/data"),""))')
+check 'Persistent directory is the expected bind mount' test "$mount" = "bind:$FLOCI_HOST_DATA_DIR"
+host=$(field 'e=dict(x.split("=",1) for x in c.get("Config",{}).get("Env",[]) if "=" in x); print(e.get("FLOCI_STORAGE_HOST_PERSISTENT_PATH",""))')
+check 'Sidecar persistent host path matches' test "$host" = "$FLOCI_HOST_DATA_DIR"
+prune=$(field 'e=dict(x.split("=",1) for x in c.get("Config",{}).get("Env",[]) if "=" in x); print(e.get("FLOCI_STORAGE_PRUNE_VOLUMES_ON_DELETE",""))')
+check 'Automatic volume pruning disabled' test "$prune" = false
+check 'Course root points to this checkout' test "$COURSE_ROOT" = "$REPO_ROOT"
+check 'AWS profile and endpoint point to Floci' bash -c '[[ "$AWS_PROFILE" == floci && "$AWS_ENDPOINT_URL" == http://localhost:4566 ]]'
+check 'AWS identity is the local course account' test "$(aws sts get-caller-identity --query Account --output text 2>/dev/null)" = "$ACCOUNT_ID"
+check 'Fresh interactive login shell loads course environment' "${SHELL:-/bin/zsh}" -lic '[[ -f "$COURSE_ROOT/configs/course.env" && "$AWS_PROFILE" == floci && "$AWS_ENDPOINT_URL" == http://localhost:4566 ]]'
+printf '\nPASS=%s FAIL=%s\n' "$PASS" "$FAIL"
+[ "$FAIL" -eq 0 ]

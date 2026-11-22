@@ -30,3 +30,7 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Python build artefacts
+__pycache__/
+*.py[cod]
