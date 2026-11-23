@@ -7,6 +7,7 @@ phases:
   install:
     commands:
       - python3 --version
+      - docker --version || echo "Docker client unavailable in this runner"
   pre_build:
     commands:
       - test -s VERSION
@@ -28,7 +29,7 @@ phases:
       - cp -R src/. "$ARTIFACT_DIR/"
       - |
         python3 - <<'PYTHON'
-        import datetime, json, os, re
+        import datetime, json, os, re, shutil, subprocess, uuid
         from pathlib import Path
         dist = Path(os.environ["ARTIFACT_DIR"])
         release = Path("VERSION").read_text().strip()
@@ -45,11 +46,29 @@ phases:
             "buildId": os.environ.get("CODEBUILD_BUILD_ID", "local"),
             "sourceVersion": os.environ.get("CODEBUILD_RESOLVED_SOURCE_VERSION", "local"),
         }
+        repo = os.environ.get("IMAGE_REPO_URI")
         image = os.environ.get("IMAGE_URI") or "public.ecr.aws/nginx/nginx:stable-alpine"
+        publish = False
+        if repo:
+            if os.environ.get("USMS_PREPUSHED_IMAGE") == "1":
+                image = f"{repo}:{release}"
+                print(f"Using pre-pushed image {image}", flush=True)
+            else:
+                if not shutil.which("docker") or subprocess.run(
+                    ["docker", "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                ).returncode:
+                    raise SystemExit("Docker unavailable. Push the release first and explicitly set USMS_PREPUSHED_IMAGE=1.")
+                build_number = os.environ.get("CODEBUILD_BUILD_NUMBER", "local")
+                suffix = re.sub(r"[^a-zA-Z0-9_.-]", "-", build_number)
+                image = f"{repo}:{release}-{suffix}-{uuid.uuid4().hex}"
+                publish = True
+        metadata["imageUri"] = image
         (dist / "build-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
         (dist / "service.json").write_text(json.dumps(config, indent=2) + "\n")
         (dist / "imagedefinitions.json").write_text(json.dumps([{"name": config["container"], "imageUri": image}]) + "\n")
-        print(f"release={release} builtAt={timestamp}")
+        if publish:
+            subprocess.run(["bash", "tests/publish-image.sh", image], check=True)
+        print(f"release={release} builtAt={timestamp} imageUri={image}")
         PYTHON
   post_build:
     commands:

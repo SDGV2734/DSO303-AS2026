@@ -38,3 +38,8 @@ __pycache__/
 # Lab 11 local build artifacts
 labs/lab-11-cicd/*/dist/
 labs/lab-11-cicd/*/.smoke-status
+
+# Lab 12 live-state snapshots and local Compose backups
+docker-compose.yml.bak-*
+templates/lab-12-taskdef-base.json
+templates/lab-12-pipeline-current.json

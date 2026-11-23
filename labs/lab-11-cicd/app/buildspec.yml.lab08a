@@ -1,0 +1,69 @@
+version: 0.2
+env:
+  variables:
+    SERVICE_NAME: "enrolment"
+    ARTIFACT_DIR: "dist"
+phases:
+  install:
+    commands:
+      - python3 --version
+  pre_build:
+    commands:
+      - test -s VERSION
+      - |
+        python3 - "$SERVICE_NAME" <<'PYTHON'
+        import json, sys
+        with open("config/service.json") as stream:
+            config = json.load(stream)
+        for key, expected in (("container", sys.argv[1] + "-api"), ("port", 80)):
+            actual = config.get(key)
+            if type(actual) is not type(expected) or actual != expected:
+                sys.exit(f"config/service.json: expected {key}={expected!r}, actual {actual!r}")
+        print("configuration validated")
+        PYTHON
+  build:
+    commands:
+      - rm -rf dist
+      - mkdir -p "$ARTIFACT_DIR"
+      - cp -R src/. "$ARTIFACT_DIR/"
+      - |
+        python3 - <<'PYTHON'
+        import datetime, json, os, re
+        from pathlib import Path
+        dist = Path(os.environ["ARTIFACT_DIR"])
+        release = Path("VERSION").read_text().strip()
+        if not re.fullmatch(r"r[0-9]+", release):
+            raise SystemExit("VERSION must use the form r<number>")
+        timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        config = json.loads(Path("config/service.json").read_text())
+        page = dist / "index.html"
+        page.write_text(page.read_text().replace("__RELEASE__", release).replace("__BUILT_AT__", timestamp))
+        metadata = {
+            "service": os.environ["SERVICE_NAME"],
+            "release": release,
+            "builtAt": timestamp,
+            "buildId": os.environ.get("CODEBUILD_BUILD_ID", "local"),
+            "sourceVersion": os.environ.get("CODEBUILD_RESOLVED_SOURCE_VERSION", "local"),
+        }
+        image = os.environ.get("IMAGE_URI") or "public.ecr.aws/nginx/nginx:stable-alpine"
+        (dist / "build-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
+        (dist / "service.json").write_text(json.dumps(config, indent=2) + "\n")
+        (dist / "imagedefinitions.json").write_text(json.dumps([{"name": config["container"], "imageUri": image}]) + "\n")
+        print(f"release={release} builtAt={timestamp}")
+        PYTHON
+  post_build:
+    commands:
+      - |
+        status=0
+        bash tests/smoke.sh || status=$?
+        printf '%s\n' "$status" > .smoke-status
+        bash tests/write-summary.sh
+        test "$status" -eq 0
+    finally:
+      - bash tests/write-summary.sh
+artifacts:
+  base-directory: dist
+  files:
+    - '**/*'
+cache:
+  paths: []

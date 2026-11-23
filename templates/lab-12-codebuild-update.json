@@ -1,0 +1,21 @@
+{
+  "name": "usms-enrolment-build",
+  "environment": {
+    "type": "LINUX_CONTAINER",
+    "image": "usms-codebuild-local:python3.12",
+    "computeType": "BUILD_GENERAL1_SMALL",
+    "privilegedMode": true,
+    "environmentVariables": [
+      {
+        "name": "IMAGE_REPO_URI",
+        "value": "000000000000.dkr.ecr.us-east-1.localhost:5100/usms-enrolment",
+        "type": "PLAINTEXT"
+      },
+      {
+        "name": "USMS_PREPUSHED_IMAGE",
+        "value": "1",
+        "type": "PLAINTEXT"
+      }
+    ]
+  }
+}

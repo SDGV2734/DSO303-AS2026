@@ -148,7 +148,11 @@ def verify():
     check("Local CodeBuild image is configured",project["environment"]["image"]==LOCAL_IMAGE)
     pipeline=aws("codepipeline","get-pipeline","--name",PIPELINE)["pipeline"]
     check("Enrolment pipeline exists",pipeline["name"]==PIPELINE)
-    check("Pipeline stages are Source then Build",[x["name"] for x in pipeline["stages"]]==["Source","Build"])
+    expected_stages = ["Source", "Build"]
+    if Path("configs/lab-12.env").is_file():
+        expected_stages.append("Deploy")
+    check("Pipeline stages match the current lab handoff",
+          [x["name"] for x in pipeline["stages"]]==expected_stages)
     source,build=[x["actions"][0] for x in pipeline["stages"][:2]]
     check("S3 source uses exact key without polling",source["actionTypeId"]["provider"]=="S3" and
           source["configuration"]=={"S3Bucket":BUCKET,"S3ObjectKey":SOURCE,"PollForSourceChanges":"false"})
