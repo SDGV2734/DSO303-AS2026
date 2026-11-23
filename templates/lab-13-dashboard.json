@@ -1,0 +1,149 @@
+{
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 2,
+      "properties": {
+        "markdown": "# USMS transcript monitoring\nTranscript delivery, delay and errors."
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 2,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Transcripts processed by faculty",
+        "region": "${AWS_REGION_COURSE}",
+        "period": 300,
+        "stat": "Sum",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            "USMS/Application",
+            "TranscriptsProcessed",
+            "Faculty",
+            "arts"
+          ],
+          [
+            "USMS/Application",
+            "TranscriptsProcessed",
+            "Faculty",
+            "engineering"
+          ],
+          [
+            "USMS/Application",
+            "TranscriptsProcessed",
+            "Faculty",
+            "science"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 2,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Notification latency (seconds)",
+        "region": "${AWS_REGION_COURSE}",
+        "period": 60,
+        "view": "timeSeries",
+        "metrics": [
+          [
+            "USMS/Application",
+            "TranscriptLagSeconds",
+            "Stage",
+            "notify",
+            {
+              "stat": "Maximum"
+            }
+          ],
+          [
+            "USMS/Application",
+            "TranscriptLagSeconds",
+            "Stage",
+            "notify",
+            {
+              "stat": "Average"
+            }
+          ]
+        ],
+        "annotations": {
+          "horizontal": [
+            {
+              "value": 2,
+              "label": "2s alarm threshold"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 8,
+      "width": 8,
+      "height": 4,
+      "properties": {
+        "title": "Notification and error totals",
+        "region": "${AWS_REGION_COURSE}",
+        "period": 300,
+        "stat": "Sum",
+        "view": "singleValue",
+        "metrics": [
+          [
+            "USMS/Application",
+            "NotifyCount"
+          ],
+          [
+            "USMS/Application",
+            "CentralErrorCount"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "alarm",
+      "x": 8,
+      "y": 8,
+      "width": 16,
+      "height": 4,
+      "properties": {
+        "title": "Pipeline alarms",
+        "alarms": [
+          "arn:aws:cloudwatch:${AWS_REGION_COURSE}:${ACCOUNT_ID}:alarm:usms-transcript-pipeline-down",
+          "arn:aws:cloudwatch:${AWS_REGION_COURSE}:${ACCOUNT_ID}:alarm:usms-transcript-lag-high",
+          "arn:aws:cloudwatch:${AWS_REGION_COURSE}:${ACCOUNT_ID}:alarm:usms-notify-silence"
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 24,
+      "height": 5,
+      "properties": {
+        "title": "Central errors over the last 3 hours",
+        "region": "${AWS_REGION_COURSE}",
+        "start": "-PT3H",
+        "period": 300,
+        "stat": "Sum",
+        "view": "timeSeries",
+        "metrics": [
+          [
+            "USMS/Application",
+            "CentralErrorCount"
+          ]
+        ]
+      }
+    }
+  ]
+}

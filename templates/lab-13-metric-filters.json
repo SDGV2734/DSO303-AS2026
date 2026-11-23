@@ -1,0 +1,40 @@
+[
+  {
+    "logGroupName": "/aws/lambda/usms-transcript-notifier",
+    "filterName": "usms-notify-count",
+    "filterPattern": "USMS_NOTIFY",
+    "metricTransformations": [
+      {
+        "metricNamespace": "USMS/Application",
+        "metricName": "NotifyCount",
+        "metricValue": "1",
+        "defaultValue": 0
+      }
+    ]
+  },
+  {
+    "logGroupName": "/usms/central/application",
+    "filterName": "usms-central-errors",
+    "filterPattern": "ERROR",
+    "metricTransformations": [
+      {
+        "metricNamespace": "USMS/Application",
+        "metricName": "CentralErrorCount",
+        "metricValue": "1",
+        "defaultValue": 0
+      }
+    ]
+  },
+  {
+    "logGroupName": "/usms/central/application",
+    "filterName": "usms-transcript-seconds",
+    "filterPattern": "{ ($.schema = \"usms.latency\") && ($.seconds >= 0) }",
+    "metricTransformations": [
+      {
+        "metricNamespace": "USMS/Application",
+        "metricName": "TranscriptSecondsFromLogs",
+        "metricValue": "$.seconds"
+      }
+    ]
+  }
+]

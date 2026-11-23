@@ -1,0 +1,16 @@
+{
+  "name": "usms-transcript-notifier",
+  "id": "f8d3f6dffef99438",
+  "trace_id": "1-6b18226c-471f483336542c733eac9559",
+  "start_time": 1796743787.2421708,
+  "end_time": 1796743788.2421708,
+  "annotations": {
+    "faculty": "science",
+    "stage": "notify"
+  },
+  "metadata": {
+    "default": {
+      "synthetic": true
+    }
+  }
+}

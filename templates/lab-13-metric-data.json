@@ -1,0 +1,76 @@
+[
+  {
+    "MetricName": "TranscriptsProcessed",
+    "Value": 1,
+    "Unit": "Count",
+    "Dimensions": [
+      {
+        "Name": "Faculty",
+        "Value": "science"
+      },
+      {
+        "Name": "Stage",
+        "Value": "notify"
+      }
+    ],
+    "Timestamp": "2026-12-08T15:20:12Z"
+  },
+  {
+    "MetricName": "TranscriptsProcessed",
+    "Value": 1,
+    "Unit": "Count",
+    "Timestamp": "2026-12-08T15:20:12Z"
+  },
+  {
+    "MetricName": "TranscriptsProcessed",
+    "Value": 3,
+    "Unit": "Count",
+    "Dimensions": [
+      {
+        "Name": "Faculty",
+        "Value": "engineering"
+      },
+      {
+        "Name": "Stage",
+        "Value": "notify"
+      }
+    ],
+    "Timestamp": "2026-12-08T15:20:12Z"
+  },
+  {
+    "MetricName": "TranscriptLagSeconds",
+    "Value": 0.42,
+    "Unit": "Seconds",
+    "Dimensions": [
+      {
+        "Name": "Stage",
+        "Value": "notify"
+      }
+    ],
+    "Timestamp": "2026-12-08T15:20:12Z"
+  },
+  {
+    "MetricName": "TranscriptLagSeconds",
+    "Value": 1.91,
+    "Unit": "Seconds",
+    "Dimensions": [
+      {
+        "Name": "Stage",
+        "Value": "notify"
+      }
+    ],
+    "Timestamp": "2026-12-08T15:20:12Z"
+  },
+  {
+    "MetricName": "EdgeDenyCount",
+    "Value": 1,
+    "Unit": "Count",
+    "Dimensions": [
+      {
+        "Name": "Stage",
+        "Value": "viewer-request"
+      }
+    ],
+    "Timestamp": "2026-12-08T15:20:12Z"
+  }
+]

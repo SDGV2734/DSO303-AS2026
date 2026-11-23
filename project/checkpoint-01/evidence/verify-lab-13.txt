@@ -1,0 +1,57 @@
+PASS Floci running with persistent mount
+PASS Central retention 30 days
+PASS ECS retention 30 days
+PASS Notifier retention 14 days
+PASS All USMS log group retention configured
+PASS Central seed stream has events
+PASS Central emitter stream has events
+PASS Policy exists
+PASS Policy attached to Lambda
+PASS Policy attached to EC2
+PASS Metric policy constrained to USMS namespace
+PASS Logging policy names stream ARNs
+PASS Undimensioned transcripts series
+PASS Dimensioned transcripts series
+PASS NotifyCount present
+PASS CentralErrorCount present
+PASS TranscriptLagSeconds present
+PASS EdgeDenyCount present
+PASS TranscriptSecondsFromLogs present
+PASS Notifier alias points to traced version
+PASS Published configuration Active
+PASS Rollback executed version 1
+PASS Updated version executed
+PASS S3 notification unchanged
+PASS S3 delivered exact key and summary
+PASS S3 upload incremented total
+PASS Lag alarm uses seconds
+PASS Lag alarm period and consecutive window
+PASS Lag alarm treats gaps as notBreaching
+PASS Silence alarm counts a 15-minute window
+PASS Silence alarm treats gaps as breaching
+PASS Edge alarm uses 2 of 2 five-minute sums above 20
+PASS Edge alarm matches exact Stage
+PASS Lag transition observed ALARM
+PASS Lag alarm restored OK
+PASS Action draft unapplied to metric alarms
+PASS Action draft includes three target alarms
+PASS Composite rule template references both core alarms
+PASS Dashboard template has six widgets
+PASS Dashboard fits grid without overlap
+PASS Dashboard retains runtime account and region placeholders
+PASS Sampling template has bounded rate and reservoir
+PASS Trace documents share ID and valid downstream parent
+PASS Three subsegment intervals are inside parent
+PASS Filter definitions select correct log groups
+PASS JSON extraction positive and negative cases
+PASS Logs Insights fallback groups by faculty
+PASS Five or more latency observations recorded
+PASS Lab environment has 28 populated exports
+PASS End-of-course cleanup syntax passes
+SKIP filters: aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the DescribeMetricFilters operation: Operation DescribeMetricFilters is not supported.
+SKIP insights: aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the DescribeQueries operation: Operation DescribeQueries is not supported.
+SKIP xray: aws: [ERROR]: An error occurred (UnknownOperationException) when calling the GetSamplingRules operation: Unknown operation: POST /GetSamplingRules
+SKIP dashboard: aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the PutDashboard operation: Operation PutDashboard is not supported by CloudWatch JSON.
+SKIP composite alarm: aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the PutCompositeAlarm operation: Operation PutCompositeAlarm is not supported by CloudWatch JSON.
+SKIP alarm history: aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the DescribeAlarmHistory operation: Operation DescribeAlarmHistory is not supported by CloudWatch JSON.
+PASS=50 FAIL=0 SKIP=6

@@ -1,0 +1,37 @@
+USMS monitoring before Lab 13
+Log groups and retention:
+  /aws/lambda/usms-edge-origin-response never expire
+  /aws/lambda/usms-edge-viewer-request never expire
+  /aws/lambda/usms-edge-viewer-response never expire
+  /aws/lambda/usms-transcript-notifier never expire
+  /usms/ecs/enrolment 7
+Alarm inventory:
+  usms-enrolment-queue-high EnrolmentQueueDepth ALARM
+  TargetTracking-service/usms-ecs-cluster/usms-enrolment-svc-AlarmHigh-a5a60c17-a714-40f4-be98-52d9787aaeec ECSServiceAverageCPUUtilization INSUFFICIENT_DATA
+  TargetTracking-service/usms-ecs-cluster/usms-enrolment-svc-AlarmLow-d065cd9a-eba6-4e6f-aa45-c71ee5d7f566 ECSServiceAverageCPUUtilization INSUFFICIENT_DATA
+  TargetTracking-service/usms-ecs-cluster/usms-enrolment-svc-AlarmLow-7e11df14-5810-406b-a547-b699504214f3 ALBRequestCountPerTarget INSUFFICIENT_DATA
+  TargetTracking-service/usms-ecs-cluster/usms-enrolment-svc-AlarmHigh-d0382740-12c4-4b5d-9791-be9e1613208a ALBRequestCountPerTarget INSUFFICIENT_DATA
+
+SUPPORTED logs
+UNSUPPORTED filters: aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the DescribeMetricFilters operation: Operation DescribeMetricFilters is not supported.
+UNSUPPORTED insights: aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the DescribeQueries operation: Operation DescribeQueries is not supported.
+SUPPORTED metrics
+SUPPORTED alarms
+UNSUPPORTED dashboards: aws: [ERROR]: An error occurred (UnsupportedOperation) when calling the ListDashboards operation: Operation ListDashboards is not supported by CloudWatch JSON.
+UNSUPPORTED xray: aws: [ERROR]: An error occurred (UnknownOperationException) when calling the GetSamplingRules operation: Unknown operation: POST /GetSamplingRules
+UNSUPPORTED graph: aws: [ERROR]: An error occurred (UnknownOperationException) when calling the GetServiceGraph operation: Unknown operation: POST /ServiceGraph
+SUPPORTED lambda
+
+usms-transcript-lag-high: notBreaching, actions=[]
+usms-notify-silence: breaching, actions=[]
+usms-transcript-pipeline-down: ALARM("usms-transcript-lag-high") OR ALARM("usms-notify-silence")
+Draft targets missing in Floci: usms-transcript-pipeline-down
+Namespace USMS/Application: NotifyCount, CentralErrorCount, TranscriptsProcessed, TranscriptLagSeconds, EdgeDenyCount
+Alias live -> 4; tracing Active
+X-Ray supported: False; Insights supported: False
+SNS placeholders valid: True; draft unapplied.
+Observed maximum latency: 2.430s
+
+Configuration and metric inventory survived restart.
+Lag metric samples survived restart.
+Readback datapoints before/after: 3/3

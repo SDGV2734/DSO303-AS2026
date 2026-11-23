@@ -1,0 +1,55 @@
+PASS Floci container running
+PASS Floci storage is durable
+PASS AWS identity is the course account
+PASS Origin bucket exists
+PASS Bucket tagged Project=USMS
+PASS Transcript prefix contains objects
+PASS Read-write policy names the existing bucket
+PASS Original execution role exists
+PASS Role trusts Lambda
+PASS Role trusts Lambda Edge
+PASS USMSLambdaBasic remains attached
+PASS Viewer function exists
+PASS Viewer runtime is Node or Python
+PASS Viewer handler index.handler
+PASS Viewer memory meets lab 128 MB cap
+PASS Viewer timeout meets lab 5-second cap
+PASS Viewer has no environment variables
+PASS Viewer has a numbered version
+PASS Origin function exists
+PASS Origin runtime is Node or Python
+PASS Origin uses chosen 128 MB configuration
+PASS Origin has no environment variables
+PASS Origin has a numbered version
+PASS Notifier exists
+PASS Notifier handler notifier.handler
+PASS Notifier has the required environment
+PASS Notifier live alias exists
+PASS Alias points to a numbered version
+PASS Alias resource policy permits S3 invocation
+PASS Alias permission scopes invocation to the source bucket
+LIMITATION: stored policy omits SourceAccount. The deployment requested it.
+PASS Transcript notification exists
+PASS Notification targets live alias
+PASS Notification has transcript prefix AND JSON suffix
+PASS Distribution config exists
+PASS Distribution config is valid JSON
+PASS Exactly 3 associations match the current lab stage
+PASS Viewer-request association present
+PASS Origin-response association present
+PASS All associations use numeric us-east-1 version ARNs
+PASS Cache forwards no cookies
+PASS edge-viewer-request source exists
+PASS edge-origin-response source exists
+PASS transcript-notifier source exists
+PASS Viewer template literal preserved
+PASS Simulation script executable and valid Bash
+PASS Allow trace proves three-stage composition
+PASS Lab 10 environment file exists
+PASS Environment contains exactly 25 exports
+PASS All exports contain concrete values
+PASS Ignore rules exclude outputs while retaining .gitkeep
+PASS Deployment archives are located only under ignored outputs
+
+PASS=51 FAIL=0
+MANUAL: check tracked files and create the commit; no git/gh commands were run.

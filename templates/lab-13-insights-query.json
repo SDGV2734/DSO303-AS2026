@@ -1,0 +1,4 @@
+{
+  "logGroupName": "/usms/central/application",
+  "queryString": "fields @timestamp, @message | filter @message like /USMS_EVENT/ | parse @message /\"faculty\"\\s*:\\s*\"(?<faculty>[^\"]+)\"/ | stats count() as events by faculty | sort events desc"
+}

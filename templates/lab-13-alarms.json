@@ -1,0 +1,72 @@
+{
+  "usms-transcript-lag-high": {
+    "Namespace": "USMS/Application",
+    "ActionsEnabled": true,
+    "AlarmActions": [],
+    "OKActions": [],
+    "InsufficientDataActions": [],
+    "AlarmName": "usms-transcript-lag-high",
+    "AlarmDescription": "Transcript lag exceeds 2 seconds for 2 of 3 minutes",
+    "MetricName": "TranscriptLagSeconds",
+    "Dimensions": [
+      {
+        "Name": "Stage",
+        "Value": "notify"
+      }
+    ],
+    "Unit": "Seconds",
+    "Statistic": "Maximum",
+    "Period": 60,
+    "EvaluationPeriods": 3,
+    "DatapointsToAlarm": 2,
+    "Threshold": 2,
+    "ComparisonOperator": "GreaterThanThreshold",
+    "TreatMissingData": "notBreaching"
+  },
+  "usms-notify-silence": {
+    "Namespace": "USMS/Application",
+    "ActionsEnabled": true,
+    "AlarmActions": [],
+    "OKActions": [],
+    "InsufficientDataActions": [],
+    "AlarmName": "usms-notify-silence",
+    "AlarmDescription": "No notification volume for 15 minutes",
+    "MetricName": "NotifyCount",
+    "Statistic": "Sum",
+    "Period": 300,
+    "EvaluationPeriods": 3,
+    "DatapointsToAlarm": 3,
+    "Threshold": 1,
+    "ComparisonOperator": "LessThanThreshold",
+    "TreatMissingData": "breaching"
+  },
+  "usms-edge-deny-spike": {
+    "Namespace": "USMS/Application",
+    "ActionsEnabled": true,
+    "AlarmActions": [],
+    "OKActions": [],
+    "InsufficientDataActions": [],
+    "AlarmName": "usms-edge-deny-spike",
+    "AlarmDescription": "Edge sees more than 20 denials in two consecutive 5-minute windows",
+    "MetricName": "EdgeDenyCount",
+    "Dimensions": [
+      {
+        "Name": "Stage",
+        "Value": "viewer-request"
+      }
+    ],
+    "Statistic": "Sum",
+    "Period": 300,
+    "EvaluationPeriods": 2,
+    "DatapointsToAlarm": 2,
+    "Threshold": 20,
+    "ComparisonOperator": "GreaterThanThreshold",
+    "TreatMissingData": "notBreaching"
+  },
+  "usms-transcript-pipeline-down": {
+    "AlarmName": "usms-transcript-pipeline-down",
+    "AlarmDescription": "Transcript lag or notification silence",
+    "AlarmRule": "ALARM(\"usms-transcript-lag-high\") OR ALARM(\"usms-notify-silence\")",
+    "AlarmActions": []
+  }
+}

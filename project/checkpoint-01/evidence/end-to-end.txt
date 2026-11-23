@@ -1,0 +1,10 @@
+S3 bucket: usms-student-data
+Object: transcripts/science/lab-13-1796743181-7038.json
+PutObject ETag: "65c3726b40a2613cc7a28b2b4774f6c8"
+Alias live -> 4, tracing Active
+Explicit fixture invocation version: 4
+Rollback fixture invocation version: 1
+Notification configuration unchanged: True
+USMS_NOTIFY {"bucket": "usms-student-data", "event": "ObjectCreated:Put", "faculty": "science", "key": "transcripts/science/lab-13-1796743181-7038.json", "readable": true, "request_id": "319ed788-e6ac-494f-b589-2313ef614f70", "size": 74, "trace_id": null}
+USMS_SUMMARY {"processed": 1, "keys": ["transcripts/science/lab-13-1796743181-7038.json"], "request_id": "319ed788-e6ac-494f-b589-2313ef614f70", "trace_id": null}
+CloudWatch TranscriptsProcessed total before -> after: 2.0 -> 3.0

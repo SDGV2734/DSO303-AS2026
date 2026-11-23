@@ -1,0 +1,47 @@
+{
+  "name": "usms-transcript-notifier",
+  "id": "f8d3f6dffef99438",
+  "trace_id": "1-6b18226c-471f483336542c733eac9559",
+  "start_time": 1796743787.2421708,
+  "end_time": 1796743788.2421708,
+  "annotations": {
+    "faculty": "science",
+    "stage": "notify"
+  },
+  "metadata": {
+    "default": {
+      "synthetic": true
+    }
+  },
+  "subsegments": [
+    {
+      "name": "s3-head-object",
+      "id": "fa5781fc86917190",
+      "namespace": "aws",
+      "start_time": 1796743787.2921708,
+      "end_time": 1796743787.4421709,
+      "aws": {
+        "operation": "HeadObject",
+        "region": "us-east-1"
+      }
+    },
+    {
+      "name": "usms-transcript-renderer",
+      "id": "270a789d2bb722ef",
+      "namespace": "remote",
+      "start_time": 1796743787.5421708,
+      "end_time": 1796743787.9421709
+    },
+    {
+      "name": "cloudwatch-put-metric-data",
+      "id": "46b9252d51bfe593",
+      "namespace": "aws",
+      "start_time": 1796743787.9921708,
+      "end_time": 1796743788.142171,
+      "aws": {
+        "operation": "PutMetricData",
+        "region": "us-east-1"
+      }
+    }
+  ]
+}

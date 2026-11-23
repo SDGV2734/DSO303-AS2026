@@ -1,0 +1,13 @@
+{
+  "RuleName": "usms-transcripts-sampling",
+  "Priority": 1000,
+  "FixedRate": 0.1,
+  "ReservoirSize": 2,
+  "ServiceName": "usms-transcript-notifier",
+  "ServiceType": "*",
+  "Host": "*",
+  "HTTPMethod": "*",
+  "URLPath": "*",
+  "ResourceARN": "*",
+  "Version": 1
+}
